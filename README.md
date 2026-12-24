@@ -6,6 +6,16 @@ charge, no double refund, also with parallel requests and with a worker that die
 
 JavaScript, no dependencies. Two files: [`schema.sql`](schema.sql) and [`src/wallet.js`](src/wallet.js).
 
+## In plain words
+
+A customer buys 100 credits and spends them on reports, images or AI answers. Things go wrong in the
+middle: the page is reloaded, the button is pressed twice, the server stops. The customer must not pay
+twice, and must not lose credits for work that never arrived. This wallet works like a hotel deposit:
+the full price is held first, the real price is kept, the rest goes back.
+
+Useful for any product that sells credits or prepaid usage, AI services above all, where one operation is
+slow and costs real money.
+
 ## The problem
 
 An operation costs credits and takes a minute. The client may retry. Two tabs may start it at once.
@@ -33,6 +43,21 @@ stateDiagram-v2
 | A payment event delivered twice | the grant id is unique; the same id with another amount is reported as a conflict |
 | A worker that died | the next request that lacks credits first returns what stale operations hold |
 | Fractional or text amounts | `STRICT` tables, and checks in the module |
+
+## Why it is built this way
+
+- **The rules live next to the money.** Triggers and `CHECK` constraints hold them, so a new endpoint or a
+  script that adds a request cannot spend credits that are not there, and cannot refund a request twice.
+- **Take first, return later.** Charging after the work is simpler, but then ten parallel operations can all
+  see the same balance and all start. With a reservation the balance always shows what is still free.
+- **A retry is harmless by design.** The client names the operation with a UUID. Sending it again finds the
+  same row, changes nothing and is reported as a duplicate.
+- **No background job.** Credits held by a dead worker are returned when the account next runs short, which
+  is when they matter. There is nothing to schedule, monitor or restart.
+- **Small enough to review.** About 200 lines with comments, which matters for code that handles money.
+
+The price: logic in triggers is less visible than logic in JavaScript. That is why the schema is
+commented and the tests run the real schema.
 
 ## Use
 
