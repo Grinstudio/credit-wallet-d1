@@ -2,6 +2,7 @@
   "name": "credit-wallet-d1",
   "version": "1.0.0",
   "description": "Prepaid credit wallet for Cloudflare D1: reserve, settle, refund, with the money rules enforced by SQL triggers",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "exports": "./src/wallet.js",

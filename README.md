@@ -73,4 +73,4 @@ under my direction.
 
 ## Licence
 
-To be decided. <!-- TODO-LICENCE -->
+[MIT](LICENSE)
